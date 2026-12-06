@@ -9,8 +9,7 @@ puis tout retrouver au montage grâce à l'extension Premiere Pro.
 - Copie de référence, testée par le banc d'essai de One App :
   [BigbangX6/One-App › apps/cinema-script](https://github.com/BigbangX6/One-App/tree/main/apps/cinema-script)
   (y faire les modifications, puis recopier ici).
-- Extension Premiere Pro : dossier `Pr Extension/` de ce dépôt ; adaptation décrite dans
-  [`EXTENSION_PREMIERE.md`](EXTENSION_PREMIERE.md).
+- Extension Premiere Pro : dossier `Pr Extension/` de ce dépôt (voir son `README.md`).
 
 ## Installer dans One App
 
@@ -139,7 +138,7 @@ refaire les essais à deux appareils.
 
 - Début 65 ms après l'appui, 80 ms par tonalité, 120 ms de silence entre deux, gain 0,75
   (montée/descente de 5 ms).
-- Au montage, `analyze.py` (extension) lit les 100 premières secondes de chaque rush, décode
+- Au montage, l'extension (`Pr Extension/sync/clap.js`) lit les 120 premières secondes de chaque rush, décode
   le message et prend comme **point de synchronisation le `*` qui suit le `#`**.
 - **Puis le claquement** : après la fin du signal et **0,5 s de silence**, un vrai « clac » de
   claquette (bruit bref filtré sous 7 kHz + corps boisé), pour l'oreille de l'équipe et en secours

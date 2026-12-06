@@ -3,42 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <title>Kino Dérushage Auto</title>
-    <script src="CSInterface.js"></script> 
-    
+    <script src="CSInterface.js"></script>
+
     <style>
         :root {
             --bg-base: #1e1e1e; --bg-panel: #252525; --text-main: #cccccc;
-            --text-highlight: #ffffff; 
-            --c-master: #4caf50; --c-ok: #2196f3; --c-moyen: #9c27b0;  
-            --c-bof: #ff9800; --c-ko: #795548; --c-verif: #e91e63;  
+            --text-highlight: #ffffff;
+            --c-master: #4caf50; --c-ok: #2196f3; --c-moyen: #9c27b0;
+            --c-bof: #ff9800; --c-ko: #795548; --c-verif: #e91e63;
             --border-color: #3a3a3a; --edit-color: #d29922; --delete-color: #da3633;
         }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg-base); color: var(--text-main); margin: 0; padding: 15px; font-size: 12.5px; }
         .header { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
-        .header-top { display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { font-size: 14px; margin: 0; color: var(--text-highlight); }
-        
-        .btn { background: var(--bg-panel); border: 1px solid #555; color: white; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .header h1 { font-size: 14px; margin: 0; color: var(--text-highlight); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .btn { background: var(--bg-panel); border: 1px solid #555; color: white; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
         .btn:hover { background: #444; }
-        
+
         .btn-magic { background: #673ab7; color: white; border: none; padding: 10px; font-size: 13px; font-weight: bold; width: 100%; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.2s; margin-bottom: 10px; cursor: pointer;}
         .btn-magic:hover { background: #7e57c2; transform: translateY(-2px); }
-        
-        .log-box { background: #111; border: 1px solid #333; color: #888; font-family: monospace; font-size: 10px; padding: 8px; border-radius: 4px; height: 100px; overflow-y: auto; margin-bottom: 15px; line-height: 1.4; word-wrap: break-word; }
-        
+
+        .log-box { background: #111; border: 1px solid #333; color: #888; font-family: monospace; font-size: 10px; padding: 8px; border-radius: 4px; height: 100px; overflow-y: auto; margin-bottom: 15px; line-height: 1.4; word-wrap: break-word; white-space: pre-wrap; }
+        .log-error { color: #ff5252; font-size: 10px; line-height: 1.2; }
+
         .view-toggle { display: flex; background: #111; border-radius: 4px; overflow: hidden; margin-bottom: 15px; border: 1px solid var(--border-color); }
         .btn-view { flex: 1; background: transparent; border: none; color: #888; padding: 8px; font-size: 11.5px; font-weight: bold; cursor: pointer; }
         .btn-view.active { background: var(--bg-panel); color: white; border-bottom: 2px solid var(--c-ok); }
 
         .tree-container { display: flex; flex-direction: column; gap: 10px; padding-bottom: 30px; }
+        .empty-msg { color: #777; font-style: italic; text-align: center; padding: 20px 0; }
         .sequence-block { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; }
         .seq-title { font-size: 13.5px; font-weight: bold; color: var(--text-highlight); margin-bottom: 8px; }
         .plan-block { margin-left: 12px; margin-top: 8px; border-left: 2px solid #444; padding-left: 8px; }
         .plan-title { font-size: 12.5px; color: #aaa; margin-bottom: 5px; }
-        
+        .plan-title strong { color: white; margin-right: 8px; }
+        .impro-tag { background: #f5a623; color: #1e1e1e; padding: 1px 5px; border-radius: 3px; font-size: 9.5px; font-weight: bold; margin-left: 6px; }
+        .sep-block { background: #5a3c20; border-left: 4px solid #f5a623; padding: 8px; color: white; margin: 5px 0; }
+
         .take-list { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; margin-left: 8px; }
         .take-item { display: flex; align-items: center; justify-content: space-between; background: #1a1a1a; padding: 5px 8px; border-radius: 3px; font-size: 11px;}
-        .rush-tag { background: #333; color: #4fc3f7; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 4px; }
+        .take-com { color: #888; }
+        .rush-tag { background: #333; color: #4fc3f7; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 4px; display: inline-block; margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -46,8 +52,7 @@
     <div class="header">
         <div class="header-top">
             <h1 id="projectName">Chargement...</h1>
-            <button class="btn" onclick="document.getElementById('csvInput').click()">📂 Importer CSV Script</button>
-            <input type="file" id="csvInput" accept=".csv" style="display: none;" onchange="importCSV(event)">
+            <button class="btn" onclick="chooseProject()">📂 Choisir le projet (.onefile)</button>
         </div>
     </div>
 
@@ -64,136 +69,377 @@
 
     <script>
         const csInterface = new CSInterface();
-        let db = { projectName: "Nouveau Projet", sequences: [], plans: [], takes: [], tournageList: [] };
-        let viewMode = 'scenario';
+        const hasNode = typeof require !== 'undefined';
+        const fs = hasNode ? require('fs') : null;
+        const path = hasNode ? require('path') : null;
+        const os = hasNode ? require('os') : null;
 
-        function logMsg(msg) {
+        // Données du projet Cinema Script (app_data du .onefile) — lecture seule
+        let script = emptyScript();
+        let onefilePath = null;
+        // Projet Premiere ouvert et son fichier annexe <projet>_CinemaScript.json
+        let projectPath = null;
+        let annex = { onefilePath: null, rushes: {} };
+        let viewMode = 'scenario';
+        let watchedPath = null;
+        let loadToken = 0;
+
+        function emptyScript() {
+            return { v: 1, sequences: [], plans: [], takes: [], tournageList: [] };
+        }
+
+        function logMsg(msg, detail) {
             const box = document.getElementById('logBox');
-            box.innerHTML += `<div>> ${msg}</div>`;
+            const line = document.createElement('div');
+            line.textContent = '> ' + msg;
+            if (detail) {
+                const d = document.createElement('div');
+                d.className = 'log-error';
+                d.textContent = detail;
+                line.appendChild(d);
+            }
+            box.appendChild(line);
             box.scrollTop = box.scrollHeight;
         }
 
-        window.onload = function() {
-            csInterface.evalScript('loadKinoData()', function(result) {
-                if (result && result !== "") {
-                    try {
-                        db = JSON.parse(result);
-                        if (!db.tournageList) db.tournageList = [];
-                        renderDisplay();
-                    } catch(e) {}
+        function evalHost(code) {
+            return new Promise(resolve => csInterface.evalScript(code, res => resolve(res)));
+        }
+
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        // ------------------------------------------------------------------
+        // FICHIER ANNEXE (<projet Premiere>_CinemaScript.json)
+        // Seul fichier écrit par l'extension : le .onefile n'est jamais modifié.
+        // ------------------------------------------------------------------
+        function annexPathFor(prproj) {
+            return prproj ? prproj.replace(/\.prproj$/i, '') + '_CinemaScript.json' : null;
+        }
+
+        function readJsonFile(p) {
+            let content = fs.readFileSync(p, 'utf8');
+            if (content.charCodeAt(0) === 0xFEFF) content = content.substring(1);
+            return JSON.parse(content);
+        }
+
+        function loadAnnex(prproj) {
+            const p = annexPathFor(prproj);
+            if (p && fs.existsSync(p)) {
+                try {
+                    const data = readJsonFile(p);
+                    return {
+                        onefilePath: typeof data.onefilePath === 'string' ? data.onefilePath : null,
+                        rushes: (data.rushes && typeof data.rushes === 'object' && !Array.isArray(data.rushes)) ? data.rushes : {}
+                    };
+                } catch (e) {
+                    logMsg('⚠️ Fichier annexe illisible : ' + p, e.message);
                 }
+            }
+            return null;
+        }
+
+        // Reprise unique des rushs de l'ancien <projet>_KinoData.json (clés seqId.planId.prise)
+        function migrateKinoData(prproj) {
+            const rushes = {};
+            const oldPath = prproj.substring(0, prproj.lastIndexOf('.')) + '_KinoData.json';
+            if (!fs.existsSync(oldPath)) return rushes;
+            try {
+                const old = readJsonFile(oldPath);
+                (old.takes || []).forEach(t => {
+                    // l'ancien enregistrement a pu écrire des {} à la place des noms : on ne garde que les noms
+                    const names = (t.rushes || []).filter(n => typeof n === 'string' && n);
+                    if (names.length) rushes[`${t.seqId}.${t.planId}.${t.prise}`] = names;
+                });
+                if (Object.keys(rushes).length) logMsg(`ℹ️ Rushs repris depuis l'ancien fichier ${path.basename(oldPath)}.`);
+            } catch (e) {
+                logMsg('⚠️ Ancien fichier _KinoData.json illisible, ignoré.', e.message);
+            }
+            return rushes;
+        }
+
+        function saveAnnex() {
+            const p = annexPathFor(projectPath);
+            if (!p) {
+                logMsg('⚠️ Projet Premiere non enregistré : enregistrez-le pour mémoriser le lien et les rushs.');
+                return false;
+            }
+            try {
+                const tmp = p + '.tmp';
+                fs.writeFileSync(tmp, JSON.stringify(annex, null, 2), 'utf8');
+                fs.renameSync(tmp, p);
+                return true;
+            } catch (e) {
+                logMsg("❌ Impossible d'écrire le fichier annexe : " + p, e.message);
+                return false;
+            }
+        }
+
+        function takeKey(t) {
+            return t.uid ? t.uid : `${t.seqId}.${t.planId}.${t.prise}`;
+        }
+
+        function rushesForTake(take) {
+            const list = [];
+            const add = arr => (Array.isArray(arr) ? arr : []).forEach(n => { if (typeof n === 'string' && list.indexOf(n) === -1) list.push(n); });
+            add(annex.rushes[takeKey(take)]);
+            add(annex.rushes[`${take.seqId}.${take.planId}.${take.prise}`]); // rushs repris de _KinoData.json
+            return list;
+        }
+
+        function mergeRenamedRushes(renamed) {
+            let added = 0;
+            renamed.forEach(r => {
+                const key = takeKey(r);
+                if (!annex.rushes[key]) annex.rushes[key] = [];
+                if (annex.rushes[key].indexOf(r.name) === -1) { annex.rushes[key].push(r.name); added++; }
             });
+            return added;
+        }
+
+        // ------------------------------------------------------------------
+        // LECTURE DU .onefile (synchronisé par Google Drive)
+        // ------------------------------------------------------------------
+        function normalizeAppData(raw) {
+            const d = emptyScript();
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+                ['sequences', 'plans', 'takes', 'tournageList'].forEach(k => { if (Array.isArray(raw[k])) d[k] = raw[k]; });
+            }
+            return d; // app_data == [] (projet jamais modifié) => projet vide
+        }
+
+        function describeReadError(e) {
+            if (e.code === 'ENOENT') return 'fichier introuvable (déplacé, renommé ou supprimé ?)';
+            if (e instanceof SyntaxError) return 'contenu JSON invalide (fichier en cours de synchronisation ?)';
+            return `${e.code || e.message} — si le fichier est « en ligne uniquement » dans Google Drive, il faut une connexion pour le télécharger (ou le rendre « disponible hors connexion »).`;
+        }
+
+        async function readOnefile(p) {
+            let lastErr = null;
+            for (let attempt = 0; attempt <= 3; attempt++) {
+                if (attempt > 0) await sleep(1000);
+                try {
+                    const doc = readJsonFile(p);
+                    return normalizeAppData(doc ? doc.app_data : null);
+                } catch (e) {
+                    lastErr = e;
+                    if (e.code === 'ENOENT') break;
+                }
+            }
+            throw lastErr;
+        }
+
+        // Relit le projet ; en cas d'échec, garde les données déjà affichées.
+        async function reloadScript() {
+            if (!onefilePath) { script = emptyScript(); renderDisplay(); return false; }
+            const token = ++loadToken;
+            const p = onefilePath;
+            try {
+                const data = await readOnefile(p);
+                if (token !== loadToken || p !== onefilePath) return false;
+                script = data;
+                renderDisplay();
+                return true;
+            } catch (e) {
+                if (token === loadToken) logMsg(`❌ Lecture de « ${path.basename(p)} » impossible : ${describeReadError(e)}`);
+                return false;
+            }
+        }
+
+        function watchOnefile(p) {
+            if (watchedPath === p) return;
+            if (watchedPath) fs.unwatchFile(watchedPath);
+            watchedPath = p;
+            if (!p) return;
+            // Drive remplace le fichier à chaque synchro : fs.watch est peu fiable, on interroge.
+            fs.watchFile(p, { interval: 2000 }, (cur, prev) => {
+                if (cur.mtimeMs !== prev.mtimeMs || cur.size !== prev.size) reloadScript();
+            });
+        }
+
+        function setOnefile(p) {
+            onefilePath = p;
+            annex.onefilePath = p;
+            watchOnefile(p);
+            renderDisplay();
+        }
+
+        // Dossier proposé par défaut : <lecteur Drive>/Mon Drive/One App/Cinema Script
+        function findCinemaScriptFolder() {
+            const candidates = [];
+            const sub = ['Mon Drive', 'My Drive'];
+            if (process.platform === 'win32') {
+                for (let c = 67; c <= 90; c++) sub.forEach(s => candidates.push(`${String.fromCharCode(c)}:\\${s}\\One App\\Cinema Script`));
+            } else {
+                const cloud = path.join(os.homedir(), 'Library', 'CloudStorage');
+                try {
+                    fs.readdirSync(cloud).filter(n => n.indexOf('GoogleDrive') === 0)
+                        .forEach(n => sub.forEach(s => candidates.push(path.join(cloud, n, s, 'One App', 'Cinema Script'))));
+                } catch (e) {}
+                sub.forEach(s => candidates.push(path.join('/Volumes/GoogleDrive', s, 'One App', 'Cinema Script')));
+            }
+            return candidates.find(c => { try { return fs.statSync(c).isDirectory(); } catch (e) { return false; } }) || os.homedir();
+        }
+
+        function chooseProject() {
+            if (!hasNode) return logMsg("❌ ERREUR CRITIQUE : Node.js n'est pas activé.");
+            const startDir = onefilePath ? path.dirname(onefilePath) : findCinemaScriptFolder();
+            const res = window.cep.fs.showOpenDialogEx(false, false, 'Projet Cinema Script', startDir, ['onefile']);
+            if (!res || res.err !== 0 || !res.data || !res.data.length) return;
+            const p = res.data[0];
+            if (/\.lnk$/i.test(p)) {
+                return logMsg('❌ Ce fichier est un raccourci Google Drive (projet partagé) : il n\'est pas lisible depuis l\'ordinateur. Voir le README de l\'extension.');
+            }
+            setOnefile(p);
+            saveAnnex();
+            logMsg(`📂 Projet choisi : ${path.basename(p, '.onefile')}`);
+            reloadScript();
+        }
+
+        // Synchronise le panneau avec le projet Premiere ouvert (ouverture, focus, changement de projet)
+        async function refreshContext() {
+            if (!hasNode) return;
+            const res = await evalHost('getProjectPath()');
+            const newPath = (res && res !== 'EvalScript error.') ? res : '';
+            if (newPath !== projectPath) {
+                // Choix fait pendant le chargement ou sur un projet pas encore enregistré : à garder
+                const keepChoice = !projectPath && annex.onefilePath;
+                projectPath = newPath;
+                const loaded = newPath ? loadAnnex(newPath) : null;
+                if (loaded) {
+                    annex = loaded;
+                } else if (keepChoice) {
+                    if (newPath) saveAnnex();
+                } else {
+                    annex = { onefilePath: null, rushes: newPath ? migrateKinoData(newPath) : {} };
+                    if (Object.keys(annex.rushes).length) saveAnnex();
+                }
+                setOnefile(annex.onefilePath);
+            }
+            await reloadScript();
+        }
+
+        let refreshTimer = null;
+        function scheduleRefresh() {
+            clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(refreshContext, 300);
+        }
+
+        window.onload = function() {
+            if (!hasNode) {
+                renderDisplay();
+                return logMsg("❌ ERREUR CRITIQUE : Node.js n'est pas activé.");
+            }
+            refreshContext();
+            window.addEventListener('focus', scheduleRefresh);
+            csInterface.addEventListener('com.adobe.csxs.events.ApplicationActivate', scheduleRefresh);
         };
 
         // LA SYNCHRONISATION DIRECTE
+        let syncRunning = false;
+
+        function ffmpegBinary() {
+            try { return require('ffmpeg-static'); } catch (e) {
+                logMsg("⚠️ Module ffmpeg-static non trouvé. Tentative avec ffmpeg système...");
+                return 'ffmpeg';
+            }
+        }
+
         async function runAutoSync() {
+            if (syncRunning) return logMsg("⏳ Une synchro est déjà en cours.");
             const logBox = document.getElementById('logBox');
-            logBox.innerHTML = "";
-            logMsg("Vérification des autorisations Node.js...");
-
-            if (typeof require === 'undefined') {
-                return logMsg("❌ ERREUR CRITIQUE : Node.js n'est toujours pas activé.");
-            }
-
-            const cp = require('child_process');
-            const path = require('path');
-            const fs = require('fs');
-            const util = require('util');
-            const execPromise = util.promisify(cp.exec);
-
-            const extPath = csInterface.getSystemPath(SystemPath.EXTENSION);
-            const tempWavPath = path.join(extPath, 'temp_audio.wav');
-            const pythonScriptPath = path.join(extPath, 'analyze.py');
-            
-            const execOptions = { cwd: extPath };
-
-            let ffmpegPath = "ffmpeg"; 
-            try { 
-                ffmpegPath = require('ffmpeg-static'); 
-            } catch(e) { 
-                logMsg("⚠️ Module ffmpeg-static non trouvé. Tentative avec ffmpeg système..."); 
-            }
+            logBox.textContent = "";
+            if (!hasNode) return logMsg("❌ ERREUR CRITIQUE : Node.js n'est pas activé.");
 
             logMsg("Lecture de la sélection dans Premiere Pro...");
+            const jsonResult = await evalHost('getSelectionForAnalysis()');
+            if (jsonResult && jsonResult.indexOf("ERROR|") === 0) return logMsg("❌ Erreur Premiere : " + jsonResult.split("|")[1]);
+            let items = [];
+            try { items = JSON.parse(jsonResult); } catch(e) { return logMsg("❌ Erreur de lecture de la sélection."); }
+            if (items.length === 0) return logMsg("⚠️ Aucun fichier sélectionné dans le chutier !");
+            await syncItems(items);
+        }
 
-            csInterface.evalScript('getSelectionForAnalysis()', async function(jsonResult) {
-                if (jsonResult && jsonResult.indexOf("ERROR|") === 0) return logMsg("❌ Erreur Premiere : " + jsonResult.split("|")[1]);
+        // Analyse les rushs { id, name, path, mediaType } puis les range et les synchronise dans Premiere
+        async function syncItems(items) {
+            syncRunning = true;
+            try {
+                await refreshContext();
+                if (!onefilePath) return logMsg("⚠️ Choisissez d'abord le projet Cinema Script (.onefile).");
+                logMsg(`Relecture du projet « ${path.basename(onefilePath, '.onefile')} »...`);
+                if (!await reloadScript()) return logMsg("❌ Synchro annulée : le projet n'a pas pu être relu.");
 
-                let items = [];
-                try { items = JSON.parse(jsonResult); } catch(e) { return logMsg("❌ Erreur de lecture de la sélection."); }
-                if (items.length === 0) return logMsg("⚠️ Aucun fichier sélectionné dans le chutier !");
+                const extPath = csInterface.getSystemPath(SystemPath.EXTENSION);
+                const extract = require(path.join(extPath, 'sync', 'extract.js'));
+                const ffmpeg = ffmpegBinary();
 
-                logMsg(`🚀 Démarrage de l'analyse sur ${items.length} fichier(s)...`);
-                
-                let matchedFiles = [];
-                let unmatchedFiles = [];
-
+                logMsg(`🚀 Analyse de ${items.length} fichier(s)...`);
+                const matchedFiles = [];
+                const unmatchedFiles = [];
                 for (let i = 0; i < items.length; i++) {
                     const item = items[i];
-                    logMsg(`[${i+1}/${items.length}] Traitement : ${item.name}`);
-                    
+                    logMsg(`[${i + 1}/${items.length}] ${item.name}`);
+                    let r;
                     try {
-                        logMsg(`   Extraction audio (FFmpeg)...`);
-                        const ffmpegCmd = `"${ffmpegPath}" -y -i "${item.path}" -t 100 -ac 1 -ar 44100 "${tempWavPath}"`;
-                        await execPromise(ffmpegCmd, execOptions);
-
-                        logMsg(`   Analyse du Bip (Python)...`);
-                        const pythonCmd = `python "${pythonScriptPath}" "${tempWavPath}"`;
-                        const { stdout } = await execPromise(pythonCmd, execOptions);
-
-                        let parseResult = null;
-                        try {
-                            const jsonMatch = stdout.match(/\{[\s\S]*\}/);
-                            if (jsonMatch) parseResult = JSON.parse(jsonMatch[0]);
-                        } catch (err) {}
-
-                        // CORRECTION : On lit les clés exactes fournies par ton script Python
-                        if (parseResult && parseResult.status === "success" && parseResult.metadata) {
-                            const pSeqId = parseInt(parseResult.metadata.scene);
-                            const pPlanId = parseInt(parseResult.metadata.shot);
-                            const pPriseId = parseInt(parseResult.metadata.take);
-                            const pBeepTime = parseResult.sync_time_seconds;
-
-                            logMsg(`   ✅ Bip trouvé : SÉQ ${pSeqId} P${pPlanId} T${pPriseId} (@${pBeepTime}s)`);
-                            matchedFiles.push({
-                                id: item.id, name: item.name, path: item.path, mediaType: item.mediaType,
-                                seqId: pSeqId, planId: pPlanId, priseId: pPriseId,
-                                beepTime: pBeepTime
-                            });
-                        } else {
-                            logMsg(`   ❌ Aucun bip détecté.`);
-                            unmatchedFiles.push(item);
-                        }
-
-                        if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
-
+                        r = await extract.analyzeRush(ffmpeg, item.path, { seconds: 120 });
                     } catch (err) {
-                        let errorDetails = err.stderr ? err.stderr : err.message;
-                        errorDetails = errorDetails.replace(/\n/g, "<br>");
-                        logMsg(`   ⚠️ Crash du script : <br><span style="color:#ff5252; font-size:10px; line-height:1.2;">${errorDetails}</span>`);
-                        
+                        logMsg(`   ⚠️ Lecture du son impossible :`, err.message);
                         unmatchedFiles.push(item);
-                        if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
+                        continue;
                     }
+                    if (r.status !== 'success') {
+                        logMsg(`   ❌ Non reconnu : ${r.reason}`);
+                        unmatchedFiles.push(item);
+                        continue;
+                    }
+                    const where = r.stream || r.channel ? ` (piste ${r.stream + 1}, canal ${r.channel + 1})` : '';
+                    // Prise absente du projet : rangée et triée quand même (séquence, plan, prise lus sur
+                    // le clap), mais sans couleur puisqu'il n'y a pas d'avis.
+                    const take = script.takes.find(t => t.seqId === r.scene && t.planId === r.shot && t.prise === r.take);
+                    if (!take) {
+                        logMsg(`   ⚠️ Prise SÉQ ${r.scene} PLAN ${r.shot} PRISE ${r.take} absente du projet « ${path.basename(onefilePath, '.onefile')} » : rangée sans couleur.`);
+                    }
+                    logMsg(`   ✅ SÉQ ${r.scene} PLAN ${r.shot} PRISE ${r.take} — synchro à ${r.syncTime.toFixed(4)} s` +
+                        ` (±${(r.precision * 1000).toFixed(2)} ms, ${Math.round(r.agreeing * 100)} % des tons d'accord)${where}` +
+                        (r.audioOffset ? ` — décalage son/image du fichier compensé : ${(r.audioOffset * 1000).toFixed(1)} ms` : ''));
+                    if (r.warning) logMsg(`   ⚠️ ${r.warning}`);
+                    matchedFiles.push({
+                        id: item.id, name: item.name, path: item.path, mediaType: item.mediaType,
+                        seqId: r.scene, planId: r.shot, priseId: r.take, beepTime: r.syncTime, drift: r.drift
+                    });
                 }
+
+                // Horloges : chaque fichier est mesuré par rapport au téléphone (cadence du clap). Deux
+                // fichiers d'une même prise qui ne dérivent pas pareil sont justes au clap, puis
+                // glissent l'un par rapport à l'autre au fil de la prise.
+                const byTake = {};
+                matchedFiles.forEach(m => { (byTake[`${m.seqId}.${m.planId}.${m.priseId}`] = byTake[`${m.seqId}.${m.planId}.${m.priseId}`] || []).push(m); });
+                Object.keys(byTake).forEach(k => {
+                    const g = byTake[k].filter(m => typeof m.drift === 'number');
+                    if (g.length < 2) return;
+                    g.sort((p, q) => p.drift - q.drift);
+                    const rel = g[g.length - 1].drift - g[0].drift;
+                    if (Math.abs(rel) > 0.0002) {
+                        logMsg(`   ⚠️ Prise ${k} : « ${g[0].name} » et « ${g[g.length - 1].name} » n'ont pas la même vitesse d'horloge ` +
+                            `(${(rel * 100).toFixed(3)} %) : synchro juste au clap, puis ${(rel * 60000).toFixed(0)} ms de décalage par minute.`);
+                    }
+                });
 
                 logMsg("✅ Analyse terminée. Organisation dans Premiere Pro en cours...");
 
-                const matchedEncoded = encodeURIComponent(JSON.stringify(matchedFiles));
-                const unmatchedEncoded = encodeURIComponent(JSON.stringify(unmatchedFiles));
+                // host.jsx relit ces données par eval (ES3) : U+2028/U+2029 y sont interdits dans une chaîne
+                const encode = obj => encodeURIComponent(JSON.stringify(obj).replace(/[\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16)));
+                const res = await evalHost(`processAnalyzedRushes("${encode(matchedFiles)}", "${encode(unmatchedFiles)}", "${encode(script)}")`);
+                const parts = (res || '').split('|');
+                if (parts[0] !== "SUCCESS") return logMsg(`❌ Erreur Premiere : ${parts[1] || res}`);
 
-                csInterface.evalScript(`processAnalyzedRushes("${matchedEncoded}", "${unmatchedEncoded}")`, function(res) {
-                    const parts = res.split('|');
-                    if (parts[0] === "SUCCESS") {
-                        logMsg(`🎉 ${parts[1]}`);
-                        csInterface.evalScript('loadKinoData()', function(dbRes) {
-                            if (dbRes) { try { db = JSON.parse(dbRes); renderDisplay(); } catch(e){} }
-                        });
-                    } else {
-                        logMsg(`❌ Erreur Premiere : ${parts[1]}`);
-                    }
-                });
-            });
+                logMsg(`🎉 ${parts[1]}`);
+                let renamed = [];
+                try { renamed = JSON.parse(decodeURIComponent(parts[2] || '%5B%5D')); } catch (e) {}
+                if (mergeRenamedRushes(renamed) > 0) saveAnnex();
+                renderDisplay();
+            } finally {
+                syncRunning = false;
+            }
         }
 
         function setViewMode(mode) {
@@ -203,109 +449,108 @@
             renderDisplay();
         }
 
-        function importCSV(event) {
-            const file = event.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                let content = e.target.result; if(content.charCodeAt(0) === 0xFEFF) content = content.substring(1); 
-                const existingTakes = db.takes ? [...db.takes] : [];
-                let newDb = { projectName: "", sequences: [], plans: [], takes: [], tournageList: [] }; 
-                let currentSection = ""; const lines = content.split(/\r?\n/);
-                
-                for(let i = 0; i < lines.length; i++) {
-                    const line = lines[i].trim(); if(line === "") continue;
-                    if(line.startsWith("--- PROJECT ---")) { currentSection = "PROJECT"; continue; }
-                    if(line.startsWith("--- SEQUENCES ---")) { currentSection = "SEQUENCES"; i++; continue; }
-                    if(line.startsWith("--- TOURNAGE_LIST ---")) { currentSection = "TOURNAGE"; i++; continue; }
-                    if(line.startsWith("--- PLANS ---")) { currentSection = "PLANS"; i++; continue; }
-                    if(line.startsWith("--- TAKES ---")) { currentSection = "TAKES"; i++; continue; }
-                    
-                    if(currentSection === "PROJECT") newDb.projectName = line;
-                    const cols = line.split(';');
-                    if(currentSection === "SEQUENCES" && cols.length >= 2) newDb.sequences.push({ id: parseInt(cols[0]), info: cols[1] });
-                    if(currentSection === "TOURNAGE" && cols.length >= 4) newDb.tournageList.push({ type: cols[0], seqId: parseInt(cols[1]) || null, planId: parseInt(cols[2]) || null, text: cols[3] || "" });
-                    if(currentSection === "PLANS" && cols.length >= 4) newDb.plans.push({ seqId: parseInt(cols[0]), id: parseInt(cols[1]), impro: parseInt(cols[2])||0, info: cols[3], temps: cols[4]||"" });
-                    if(currentSection === "TAKES" && cols.length >= 5) {
-                        let sId = parseInt(cols[0]), pId = parseInt(cols[1]), prId = parseInt(cols[2]);
-                        let oldTake = existingTakes.find(t => t.seqId === sId && t.planId === pId && t.prise === prId);
-                        newDb.takes.push({ seqId: sId, planId: pId, prise: prId, avis: cols[3], com: cols[4], timestamp: cols[5] || "", rushes: oldTake ? oldTake.rushes : [] });
-                    }
-                }
-                db = newDb; 
-                csInterface.evalScript(`saveKinoData("${encodeURIComponent(JSON.stringify(db))}")`, function(res) {});
-                renderDisplay(); event.target.value = ""; 
-            };
-            reader.readAsText(file);
+        // ------------------------------------------------------------------
+        // AFFICHAGE — tout texte venant du projet passe par textContent
+        // (projet partagé en équipe : jamais d'innerHTML avec ses données)
+        // ------------------------------------------------------------------
+        function el(tag, className, text) {
+            const e = document.createElement(tag);
+            if (className) e.className = className;
+            if (text !== undefined && text !== null) e.textContent = String(text);
+            return e;
+        }
+
+        function avisColor(avis) {
+            let color = "#aaa";
+            if(avis.indexOf("MASTER") !== -1) color = "var(--c-master)";
+            if(avis.indexOf("OK") !== -1) color = "var(--c-ok)";
+            if(avis.indexOf("Moyen") !== -1) color = "var(--c-moyen)";
+            if(avis.indexOf("Bof") !== -1) color = "var(--c-bof)";
+            if(avis.indexOf("KO") !== -1) color = "var(--c-ko)";
+            if(avis.indexOf("vérifier") !== -1) color = "var(--c-verif)";
+            return color;
         }
 
         function renderTakesHTML(seqId, planId, parentElement) {
-            const planTakes = db.takes.filter(t => t.seqId === seqId && t.planId === planId).sort((a,b) => a.prise - b.prise);
-            const takeListDiv = document.createElement('div');
-            takeListDiv.className = 'take-list';
+            const planTakes = script.takes.filter(t => t.seqId === seqId && t.planId === planId).sort((a,b) => a.prise - b.prise);
+            const takeListDiv = el('div', 'take-list');
 
             planTakes.forEach(take => {
-                let color = "#aaa";
-                if(take.avis.indexOf("MASTER") !== -1) color = "var(--c-master)"; 
-                if(take.avis.indexOf("OK") !== -1) color = "var(--c-ok)";      
-                if(take.avis.indexOf("Moyen") !== -1) color = "var(--c-moyen)";   
-                if(take.avis.indexOf("Bof") !== -1) color = "var(--c-bof)";       
-                if(take.avis.indexOf("KO") !== -1) color = "var(--c-ko)";                 
-                if(take.avis.indexOf("vérifier") !== -1) color = "var(--c-verif)";
+                const avis = String(take.avis || '');
+                const color = avisColor(avis);
 
-                let rushHTML = '';
-                if (take.rushes && take.rushes.length > 0) {
-                    take.rushes.forEach((rName) => { rushHTML += `<span class="rush-tag">🎥 ${rName}</span>`; });
-                }
+                const item = el('div', 'take-item');
+                item.style.borderLeft = `3px solid ${color}`;
+                const info = el('div', 'take-info');
 
-                takeListDiv.innerHTML += `
-                    <div class="take-item" style="border-left: 3px solid ${color};">
-                        <div class="take-info">
-                            <strong style="color:${color}">P${take.prise}</strong> 
-                            <span>${take.avis.split(' ')[0]} <span style="color:#888;">${take.com}</span></span>
-                            ${rushHTML}
-                        </div>
-                    </div>`;
+                const num = el('strong', null, `P${take.prise}`);
+                num.style.color = color;
+                info.appendChild(num);
+                info.appendChild(document.createTextNode(' '));
+
+                const label = el('span', null, avis.split(' ')[0] + ' ');
+                label.title = avis;
+                label.appendChild(el('span', 'take-com', take.com || ''));
+                info.appendChild(label);
+
+                rushesForTake(take).forEach(rName => info.appendChild(el('span', 'rush-tag', `🎥 ${rName}`)));
+
+                item.appendChild(info);
+                takeListDiv.appendChild(item);
             });
             parentElement.appendChild(takeListDiv);
         }
 
+        function planTitle(plan, prefix) {
+            const title = el('div', 'plan-title');
+            title.appendChild(el('strong', null, prefix));
+            title.appendChild(document.createTextNode(plan.info || ''));
+            if (plan.impro) title.appendChild(el('span', 'impro-tag', 'IMPRO'));
+            return title;
+        }
+
         function renderDisplay() {
-            document.getElementById('projectName').innerText = db.projectName || "Projet Kino";
+            const h1 = document.getElementById('projectName');
+            h1.textContent = onefilePath ? path.basename(onefilePath, '.onefile') : 'Aucun projet Cinema Script';
+            h1.title = onefilePath || '';
             const container = document.getElementById('treeContainer');
-            container.innerHTML = ''; 
+            container.textContent = '';
+
+            if (!onefilePath) {
+                container.appendChild(el('div', 'empty-msg', 'Choisissez le projet (.onefile) dans « Mon Drive › One App › Cinema Script ».'));
+                return;
+            }
 
             if (viewMode === 'scenario') {
-                db.sequences.forEach(seq => {
-                    const seqDiv = document.createElement('div');
-                    seqDiv.className = 'sequence-block';
-                    seqDiv.innerHTML = `<div class="seq-title">SÉQ ${seq.id} - ${seq.info}</div>`;
-                    
-                    db.plans.filter(p => p.seqId === seq.id).forEach(plan => {
-                        const planDiv = document.createElement('div');
-                        planDiv.className = 'plan-block';
-                        planDiv.innerHTML = `<div class="plan-title">PLAN ${plan.id} : ${plan.info}</div>`;
+                script.sequences.forEach(seq => {
+                    const seqDiv = el('div', 'sequence-block');
+                    seqDiv.appendChild(el('div', 'seq-title', `SÉQ ${seq.id}${seq.info ? ' - ' + seq.info : ''}`));
+
+                    script.plans.filter(p => p.seqId === seq.id).forEach(plan => {
+                        const planDiv = el('div', 'plan-block');
+                        planDiv.appendChild(planTitle(plan, `PLAN ${plan.id} :`));
                         renderTakesHTML(seq.id, plan.id, planDiv);
                         seqDiv.appendChild(planDiv);
                     });
                     container.appendChild(seqDiv);
                 });
             } else if (viewMode === 'tournage') {
-                db.tournageList.forEach(item => {
+                script.tournageList.forEach(item => {
                     if (item.type === 'sep') {
-                        container.innerHTML += `<div class="sep-block" style="background:#5a3c20; border-left:4px solid #f5a623; padding:8px; color:white; margin:5px 0;">${item.text}</div>`;
+                        container.appendChild(el('div', 'sep-block', item.text || ''));
                     } else if (item.type === 'plan') {
-                        const plan = db.plans.find(p => p.seqId === item.seqId && p.id === item.planId);
-                        const seq = db.sequences.find(s => s.id === item.seqId);
+                        const plan = script.plans.find(p => p.seqId === item.seqId && p.id === item.planId);
+                        const seq = script.sequences.find(s => s.id === item.seqId);
                         if (!plan || !seq) return;
 
-                        const planDiv = document.createElement('div');
-                        planDiv.className = 'sequence-block'; 
-                        planDiv.innerHTML = `<div class="plan-title"><strong style="color:white; margin-right:8px;">SÉQ ${seq.id} | PLAN ${plan.id}</strong> ${plan.info}</div>`;
+                        const planDiv = el('div', 'sequence-block');
+                        planDiv.appendChild(planTitle(plan, `SÉQ ${seq.id} | PLAN ${plan.id}`));
                         renderTakesHTML(seq.id, plan.id, planDiv);
                         container.appendChild(planDiv);
                     }
                 });
             }
+            if (!container.firstChild) container.appendChild(el('div', 'empty-msg', 'Projet vide.'));
         }
     </script>
 </body>

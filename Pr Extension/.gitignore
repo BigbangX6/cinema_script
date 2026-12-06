@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+temp_audio.wav
+*.tmp
+# Débogage CEP (port 8088) : à garder en local
+.debug
